@@ -155,6 +155,8 @@
     "Deploy-LogicApp-TLS",
     "Deploy-MySQL-sslEnforcement",
     "Deploy-PostgreSQL-sslEnforcement",
+    "Deploy-Private-DNS-CognitiveServices",
+    "Deploy-Private-DNS-Generic-MultiZone",
     "Deploy-Private-DNS-Generic",
     "Deploy-Sql-AuditingSettings",
     "Deploy-SQL-minTLS",

@@ -150,6 +150,12 @@
       "azureCognitiveServicesPrivateDnsZoneId": {
         "value": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/placeholder/providers/Microsoft.Network/privateDnsZones//providers/Microsoft.Network/privateDnsZones/privatelink.cognitiveservices.azure.com"
       },
+      "azureOpenAIPrivateDnsZoneId": {
+        "value": ""
+      },
+      "azureAIServicesPrivateDnsZoneId": {
+        "value": ""
+      },
       "azureIotHubsPrivateDnsZoneId": {
         "value": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/placeholder/providers/Microsoft.Network/privateDnsZones//providers/Microsoft.Network/privateDnsZones/privatelink.azure-devices.net"
       },
@@ -179,6 +185,51 @@
       },
       "azureBotServicePrivateDnsZoneId": {
         "value": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/placeholder/providers/Microsoft.Network/privateDnsZones//providers/Microsoft.Network/privateDnsZones/privatelink.directline.botframework.com"
+      },
+      "azureBotServiceTokenPrivateDnsZoneId": {
+        "value": ""
+      },
+      "azureSqlServerPrivateDnsZoneId": {
+        "value": ""
+      },
+      "azureApiManagementPrivateDnsZoneId": {
+        "value": ""
+      },
+      "azureMySQLPrivateDnsZoneId": {
+        "value": ""
+      },
+      "azurePostgreSQLPrivateDnsZoneId": {
+        "value": ""
+      },
+      "azureCosmosPostgreSQLPrivateDnsZoneId": {
+        "value": ""
+      },
+      "azureDigitalTwinsPrivateDnsZoneId": {
+        "value": ""
+      },
+      "azureManagedHSMPrivateDnsZoneId": {
+        "value": ""
+      },
+      "azurePurviewAccountPrivateDnsZoneId": {
+        "value": ""
+      },
+      "azurePurviewPortalPrivateDnsZoneId": {
+        "value": ""
+      },
+      "azureHealthDataServicesPrivateDnsZoneId": {
+        "value": ""
+      },
+      "azureHealthDataServicesDicomPrivateDnsZoneId": {
+        "value": ""
+      },
+      "azurePowerBIAnalysisPrivateDnsZoneId": {
+        "value": ""
+      },
+      "azurePowerBIDedicatedPrivateDnsZoneId": {
+        "value": ""
+      },
+      "azurePowerBIPowerQueryPrivateDnsZoneId": {
+        "value": ""
       },
       "azureManagedGrafanaWorkspacePrivateDnsZoneId": {
         "value": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/placeholder/providers/Microsoft.Network/privateDnsZones//providers/Microsoft.Network/privateDnsZones/privatelink.grafana.azure.com"
