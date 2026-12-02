@@ -1,0 +1,349 @@
+{
+  "name": "Deploy-Private-DNS-Generic-MultiZone",
+  "properties": {
+    "description": "Configure a private DNS zone group that links every provided private DNS zone to private endpoints of the specified resource type and group ID. Use for PaaS services whose private endpoint group ID requires more than one private DNS zone (for example Azure Health Data Services or Power BI). Empty zone IDs are skipped. Interim implementation until a built-in policy definition is available. See https://aka.ms/pepdnszones for the values to provide.",
+    "displayName": "Configure private endpoints that require multiple private DNS zones to use private DNS zones",
+    "metadata": {
+      "alzCloudEnvironments": [
+        "AzureCloud"
+      ],
+      "category": "Network",
+      "source": "https://github.com/Azure/Enterprise-Scale/",
+      "version": "1.0.0"
+    },
+    "mode": "Indexed",
+    "parameters": {
+      "effect": {
+        "allowedValues": [
+          "DeployIfNotExists",
+          "Disabled"
+        ],
+        "defaultValue": "DeployIfNotExists",
+        "metadata": {
+          "description": "Enable or disable the execution of the policy",
+          "displayName": "Effect"
+        },
+        "type": "String"
+      },
+      "evaluationDelay": {
+        "defaultValue": "PT10M",
+        "metadata": {
+          "description": "The delay in evaluation of the policy. Review delay options at https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-deploy-if-not-exists",
+          "displayName": "Evaluation Delay"
+        },
+        "type": "String"
+      },
+      "groupId": {
+        "metadata": {
+          "description": "The group ID of the PaaS private endpoint. Also referred to as subresource.",
+          "displayName": "PaaS Private endpoint group ID (subresource)"
+        },
+        "type": "String"
+      },
+      "location": {
+        "defaultValue": "*",
+        "metadata": {
+          "description": "Specify the Private Endpoint location. Use '*' to match private endpoints in any location.",
+          "displayName": "Location (Specify the Private Endpoint location)",
+          "strongType": "location"
+        },
+        "type": "String"
+      },
+      "privateDnsZoneId": {
+        "defaultValue": "",
+        "metadata": {
+          "assignPermissions": true,
+          "description": "The resource ID of the first private DNS zone to link. Leave empty to skip.",
+          "displayName": "Private DNS Zone ID 1",
+          "strongType": "Microsoft.Network/privateDnsZones"
+        },
+        "type": "String"
+      },
+      "privateDnsZoneId2": {
+        "defaultValue": "",
+        "metadata": {
+          "assignPermissions": true,
+          "description": "The resource ID of the second private DNS zone to link. Leave empty to skip.",
+          "displayName": "Private DNS Zone ID 2",
+          "strongType": "Microsoft.Network/privateDnsZones"
+        },
+        "type": "String"
+      },
+      "privateDnsZoneId3": {
+        "defaultValue": "",
+        "metadata": {
+          "assignPermissions": true,
+          "description": "The resource ID of the third private DNS zone to link. Leave empty to skip.",
+          "displayName": "Private DNS Zone ID 3",
+          "strongType": "Microsoft.Network/privateDnsZones"
+        },
+        "type": "String"
+      },
+      "privateDnsZoneId4": {
+        "defaultValue": "",
+        "metadata": {
+          "assignPermissions": true,
+          "description": "The resource ID of the fourth private DNS zone to link. Leave empty to skip.",
+          "displayName": "Private DNS Zone ID 4",
+          "strongType": "Microsoft.Network/privateDnsZones"
+        },
+        "type": "String"
+      },
+      "resourceType": {
+        "metadata": {
+          "description": "The PaaS endpoint resource type, for example 'Microsoft.HealthcareApis/workspaces'.",
+          "displayName": "PaaS private endpoint resource type"
+        },
+        "type": "String"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "equals": "Microsoft.Network/privateEndpoints",
+            "field": "type"
+          },
+          {
+            "notEquals": "",
+            "value": "[concat(parameters('privateDnsZoneId'), parameters('privateDnsZoneId2'), parameters('privateDnsZoneId3'), parameters('privateDnsZoneId4'))]"
+          },
+          {
+            "anyOf": [
+              {
+                "equals": "*",
+                "value": "[parameters('location')]"
+              },
+              {
+                "equals": "[parameters('location')]",
+                "field": "location"
+              }
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "count": {
+                  "field": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*]",
+                  "where": {
+                    "allOf": [
+                      {
+                        "contains": "[parameters('resourceType')]",
+                        "field": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].privateLinkServiceId"
+                      },
+                      {
+                        "equals": "[parameters('groupId')]",
+                        "field": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].groupIds[*]"
+                      }
+                    ]
+                  }
+                },
+                "greaterOrEquals": 1
+              },
+              {
+                "count": {
+                  "field": "Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*]",
+                  "where": {
+                    "allOf": [
+                      {
+                        "contains": "[parameters('resourceType')]",
+                        "field": "Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*].privateLinkServiceId"
+                      },
+                      {
+                        "equals": "[parameters('groupId')]",
+                        "field": "Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*].groupIds[*]"
+                      }
+                    ]
+                  }
+                },
+                "greaterOrEquals": 1
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "details": {
+          "deployment": {
+            "properties": {
+              "mode": "incremental",
+              "parameters": {
+                "location": {
+                  "value": "[field('location')]"
+                },
+                "privateDnsZoneId": {
+                  "value": "[parameters('privateDnsZoneId')]"
+                },
+                "privateDnsZoneId2": {
+                  "value": "[parameters('privateDnsZoneId2')]"
+                },
+                "privateDnsZoneId3": {
+                  "value": "[parameters('privateDnsZoneId3')]"
+                },
+                "privateDnsZoneId4": {
+                  "value": "[parameters('privateDnsZoneId4')]"
+                },
+                "privateEndpointName": {
+                  "value": "[field('name')]"
+                }
+              },
+              "template": {
+                "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+                "contentVersion": "1.0.0.0",
+                "parameters": {
+                  "location": {
+                    "type": "string"
+                  },
+                  "privateDnsZoneId": {
+                    "type": "string"
+                  },
+                  "privateDnsZoneId2": {
+                    "type": "string"
+                  },
+                  "privateDnsZoneId3": {
+                    "type": "string"
+                  },
+                  "privateDnsZoneId4": {
+                    "type": "string"
+                  },
+                  "privateEndpointName": {
+                    "type": "string"
+                  }
+                },
+                "resources": [
+                  {
+                    "apiVersion": "2020-03-01",
+                    "location": "[parameters('location')]",
+                    "name": "[concat(parameters('privateEndpointName'), '/deployedByPolicy')]",
+                    "properties": {
+                      "privateDnsZoneConfigs": "[concat(if(empty(parameters('privateDnsZoneId')), createArray(), createArray(variables('zoneConfig1'))), if(empty(parameters('privateDnsZoneId2')), createArray(), createArray(variables('zoneConfig2'))), if(empty(parameters('privateDnsZoneId3')), createArray(), createArray(variables('zoneConfig3'))), if(empty(parameters('privateDnsZoneId4')), createArray(), createArray(variables('zoneConfig4'))))]"
+                    },
+                    "type": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups"
+                  }
+                ],
+                "variables": {
+                  "zoneConfig1": {
+                    "name": "[replace(last(split(parameters('privateDnsZoneId'), '/')), '.', '-')]",
+                    "properties": {
+                      "privateDnsZoneId": "[parameters('privateDnsZoneId')]"
+                    }
+                  },
+                  "zoneConfig2": {
+                    "name": "[replace(last(split(parameters('privateDnsZoneId2'), '/')), '.', '-')]",
+                    "properties": {
+                      "privateDnsZoneId": "[parameters('privateDnsZoneId2')]"
+                    }
+                  },
+                  "zoneConfig3": {
+                    "name": "[replace(last(split(parameters('privateDnsZoneId3'), '/')), '.', '-')]",
+                    "properties": {
+                      "privateDnsZoneId": "[parameters('privateDnsZoneId3')]"
+                    }
+                  },
+                  "zoneConfig4": {
+                    "name": "[replace(last(split(parameters('privateDnsZoneId4'), '/')), '.', '-')]",
+                    "properties": {
+                      "privateDnsZoneId": "[parameters('privateDnsZoneId4')]"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "evaluationDelay": "[parameters('evaluationDelay')]",
+          "existenceCondition": {
+            "anyOf": [
+              {
+                "field": "name",
+                "notEquals": "deployedByPolicy"
+              },
+              {
+                "allOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "equals": "",
+                        "value": "[parameters('privateDnsZoneId')]"
+                      },
+                      {
+                        "count": {
+                          "field": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups/privateDnsZoneConfigs[*]",
+                          "where": {
+                            "equals": "[parameters('privateDnsZoneId')]",
+                            "field": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups/privateDnsZoneConfigs[*].privateDnsZoneId"
+                          }
+                        },
+                        "greaterOrEquals": 1
+                      }
+                    ]
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "equals": "",
+                        "value": "[parameters('privateDnsZoneId2')]"
+                      },
+                      {
+                        "count": {
+                          "field": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups/privateDnsZoneConfigs[*]",
+                          "where": {
+                            "equals": "[parameters('privateDnsZoneId2')]",
+                            "field": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups/privateDnsZoneConfigs[*].privateDnsZoneId"
+                          }
+                        },
+                        "greaterOrEquals": 1
+                      }
+                    ]
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "equals": "",
+                        "value": "[parameters('privateDnsZoneId3')]"
+                      },
+                      {
+                        "count": {
+                          "field": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups/privateDnsZoneConfigs[*]",
+                          "where": {
+                            "equals": "[parameters('privateDnsZoneId3')]",
+                            "field": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups/privateDnsZoneConfigs[*].privateDnsZoneId"
+                          }
+                        },
+                        "greaterOrEquals": 1
+                      }
+                    ]
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "equals": "",
+                        "value": "[parameters('privateDnsZoneId4')]"
+                      },
+                      {
+                        "count": {
+                          "field": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups/privateDnsZoneConfigs[*]",
+                          "where": {
+                            "equals": "[parameters('privateDnsZoneId4')]",
+                            "field": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups/privateDnsZoneConfigs[*].privateDnsZoneId"
+                          }
+                        },
+                        "greaterOrEquals": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "roleDefinitionIds": [
+            "/providers/Microsoft.Authorization/roleDefinitions/4d97b98b-1d4f-4787-a291-c67834d212e7"
+          ],
+          "type": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups"
+        },
+        "effect": "[parameters('effect')]"
+      }
+    },
+    "policyType": "Custom"
+  },
+  "type": "Microsoft.Authorization/policyDefinitions"
+}
