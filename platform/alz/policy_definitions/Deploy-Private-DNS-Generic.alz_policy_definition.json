@@ -11,7 +11,7 @@
       ],
       "category": "Networking",
       "source": "https://github.com/Azure/Enterprise-Scale/",
-      "version": "2.1.0"
+      "version": "2.2.0"
     },
     "mode": "All",
     "parameters": {
@@ -45,7 +45,7 @@
       "location": {
         "defaultValue": "northeurope",
         "metadata": {
-          "description": "Specify the Private Endpoint location",
+          "description": "Specify the Private Endpoint location. Use '*' to match private endpoints in any location.",
           "displayName": "Location (Specify the Private Endpoint location)",
           "strongType": "location"
         },
@@ -72,8 +72,16 @@
       "if": {
         "allOf": [
           {
-            "equals": "[parameters('location')]",
-            "field": "location"
+            "anyOf": [
+              {
+                "equals": "*",
+                "value": "[parameters('location')]"
+              },
+              {
+                "equals": "[parameters('location')]",
+                "field": "location"
+              }
+            ]
           },
           {
             "equals": "Microsoft.Network/privateEndpoints",

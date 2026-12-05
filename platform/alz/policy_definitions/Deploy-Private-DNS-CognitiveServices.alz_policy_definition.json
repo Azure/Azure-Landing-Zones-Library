@@ -1,0 +1,252 @@
+{
+  "name": "Deploy-Private-DNS-CognitiveServices",
+  "properties": {
+    "description": "Use private DNS zones to override the DNS resolution for private endpoints to Cognitive Services accounts, including kinds 'OpenAI' and 'AIServices'. Links every provided zone: privatelink.cognitiveservices.azure.com, privatelink.openai.azure.com and privatelink.services.ai.azure.com. Interim replacement for built-in c4bc6f10-cb41-49eb-b000-d5ab82e2a091 until it supports multiple zones. Learn more at: https://aka.ms/pepdnszones.",
+    "displayName": "Configure Cognitive Services, Azure OpenAI and Azure AI Foundry accounts to use private DNS zones",
+    "metadata": {
+      "alzCloudEnvironments": [
+        "AzureCloud"
+      ],
+      "category": "Network",
+      "source": "https://github.com/Azure/Enterprise-Scale/",
+      "version": "1.0.0"
+    },
+    "mode": "Indexed",
+    "parameters": {
+      "effect": {
+        "allowedValues": [
+          "DeployIfNotExists",
+          "Disabled"
+        ],
+        "defaultValue": "DeployIfNotExists",
+        "metadata": {
+          "description": "Enable or disable the execution of the policy",
+          "displayName": "Effect"
+        },
+        "type": "String"
+      },
+      "privateDnsZoneId": {
+        "metadata": {
+          "assignPermissions": true,
+          "description": "The resource ID of the 'privatelink.cognitiveservices.azure.com' private DNS zone.",
+          "displayName": "Private DNS Zone ID for Cognitive Services account",
+          "strongType": "Microsoft.Network/privateDnsZones"
+        },
+        "type": "String"
+      },
+      "privateDnsZoneIdAIServices": {
+        "defaultValue": "",
+        "metadata": {
+          "assignPermissions": true,
+          "description": "The resource ID of the 'privatelink.services.ai.azure.com' private DNS zone. Leave empty to skip this zone.",
+          "displayName": "Private DNS Zone ID for Azure AI Foundry (AI Services)",
+          "strongType": "Microsoft.Network/privateDnsZones"
+        },
+        "type": "String"
+      },
+      "privateDnsZoneIdOpenAI": {
+        "defaultValue": "",
+        "metadata": {
+          "assignPermissions": true,
+          "description": "The resource ID of the 'privatelink.openai.azure.com' private DNS zone. Leave empty to skip this zone.",
+          "displayName": "Private DNS Zone ID for Azure OpenAI",
+          "strongType": "Microsoft.Network/privateDnsZones"
+        },
+        "type": "String"
+      }
+    },
+    "policyRule": {
+      "if": {
+        "allOf": [
+          {
+            "equals": "Microsoft.Network/privateEndpoints",
+            "field": "type"
+          },
+          {
+            "anyOf": [
+              {
+                "count": {
+                  "field": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*]",
+                  "where": {
+                    "allOf": [
+                      {
+                        "contains": "Microsoft.CognitiveServices/accounts",
+                        "field": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].privateLinkServiceId"
+                      },
+                      {
+                        "equals": "account",
+                        "field": "Microsoft.Network/privateEndpoints/privateLinkServiceConnections[*].groupIds[*]"
+                      }
+                    ]
+                  }
+                },
+                "greaterOrEquals": 1
+              },
+              {
+                "count": {
+                  "field": "Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*]",
+                  "where": {
+                    "allOf": [
+                      {
+                        "contains": "Microsoft.CognitiveServices/accounts",
+                        "field": "Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*].privateLinkServiceId"
+                      },
+                      {
+                        "equals": "account",
+                        "field": "Microsoft.Network/privateEndpoints/manualPrivateLinkServiceConnections[*].groupIds[*]"
+                      }
+                    ]
+                  }
+                },
+                "greaterOrEquals": 1
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "details": {
+          "deployment": {
+            "properties": {
+              "mode": "incremental",
+              "parameters": {
+                "location": {
+                  "value": "[field('location')]"
+                },
+                "privateDnsZoneId": {
+                  "value": "[parameters('privateDnsZoneId')]"
+                },
+                "privateDnsZoneIdAIServices": {
+                  "value": "[parameters('privateDnsZoneIdAIServices')]"
+                },
+                "privateDnsZoneIdOpenAI": {
+                  "value": "[parameters('privateDnsZoneIdOpenAI')]"
+                },
+                "privateEndpointName": {
+                  "value": "[field('name')]"
+                }
+              },
+              "template": {
+                "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+                "contentVersion": "1.0.0.0",
+                "parameters": {
+                  "location": {
+                    "type": "string"
+                  },
+                  "privateDnsZoneId": {
+                    "type": "string"
+                  },
+                  "privateDnsZoneIdAIServices": {
+                    "type": "string"
+                  },
+                  "privateDnsZoneIdOpenAI": {
+                    "type": "string"
+                  },
+                  "privateEndpointName": {
+                    "type": "string"
+                  }
+                },
+                "resources": [
+                  {
+                    "apiVersion": "2020-03-01",
+                    "location": "[parameters('location')]",
+                    "name": "[concat(parameters('privateEndpointName'), '/deployedByPolicy')]",
+                    "properties": {
+                      "privateDnsZoneConfigs": "[concat(createArray(variables('cognitiveServicesZoneConfig')), if(empty(parameters('privateDnsZoneIdOpenAI')), createArray(), createArray(variables('openAIZoneConfig'))), if(empty(parameters('privateDnsZoneIdAIServices')), createArray(), createArray(variables('aiServicesZoneConfig'))))]"
+                    },
+                    "type": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups"
+                  }
+                ],
+                "variables": {
+                  "aiServicesZoneConfig": {
+                    "name": "privatelink-services-ai-azure-com",
+                    "properties": {
+                      "privateDnsZoneId": "[parameters('privateDnsZoneIdAIServices')]"
+                    }
+                  },
+                  "cognitiveServicesZoneConfig": {
+                    "name": "privatelink-cognitiveservices-azure-com",
+                    "properties": {
+                      "privateDnsZoneId": "[parameters('privateDnsZoneId')]"
+                    }
+                  },
+                  "openAIZoneConfig": {
+                    "name": "privatelink-openai-azure-com",
+                    "properties": {
+                      "privateDnsZoneId": "[parameters('privateDnsZoneIdOpenAI')]"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "existenceCondition": {
+            "anyOf": [
+              {
+                "field": "name",
+                "notEquals": "deployedByPolicy"
+              },
+              {
+                "allOf": [
+                  {
+                    "count": {
+                      "field": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups/privateDnsZoneConfigs[*]",
+                      "where": {
+                        "equals": "[parameters('privateDnsZoneId')]",
+                        "field": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups/privateDnsZoneConfigs[*].privateDnsZoneId"
+                      }
+                    },
+                    "greaterOrEquals": 1
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "equals": "",
+                        "value": "[parameters('privateDnsZoneIdOpenAI')]"
+                      },
+                      {
+                        "count": {
+                          "field": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups/privateDnsZoneConfigs[*]",
+                          "where": {
+                            "equals": "[parameters('privateDnsZoneIdOpenAI')]",
+                            "field": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups/privateDnsZoneConfigs[*].privateDnsZoneId"
+                          }
+                        },
+                        "greaterOrEquals": 1
+                      }
+                    ]
+                  },
+                  {
+                    "anyOf": [
+                      {
+                        "equals": "",
+                        "value": "[parameters('privateDnsZoneIdAIServices')]"
+                      },
+                      {
+                        "count": {
+                          "field": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups/privateDnsZoneConfigs[*]",
+                          "where": {
+                            "equals": "[parameters('privateDnsZoneIdAIServices')]",
+                            "field": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups/privateDnsZoneConfigs[*].privateDnsZoneId"
+                          }
+                        },
+                        "greaterOrEquals": 1
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "roleDefinitionIds": [
+            "/providers/Microsoft.Authorization/roleDefinitions/4d97b98b-1d4f-4787-a291-c67834d212e7"
+          ],
+          "type": "Microsoft.Network/privateEndpoints/privateDnsZoneGroups"
+        },
+        "effect": "[parameters('effect')]"
+      }
+    },
+    "policyType": "Custom"
+  },
+  "type": "Microsoft.Authorization/policyDefinitions"
+}
