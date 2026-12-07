@@ -9,7 +9,7 @@
       ],
       "category": "Network",
       "source": "https://github.com/Azure/Enterprise-Scale/",
-      "version": "2.6.1"
+      "version": "2.6.2"
     },
     "parameters": {
       "azureAIServicesPrivateDnsZoneId": {
@@ -395,6 +395,15 @@
         "metadata": {
           "description": "Private DNS Zone Identifier",
           "displayName": "azureManagedHSMPrivateDnsZoneId",
+          "strongType": "Microsoft.Network/privateDnsZones"
+        },
+        "type": "string"
+      },
+      "azureManagedRedisPrivateDnsZoneId": {
+        "defaultValue": "",
+        "metadata": {
+          "description": "Private DNS Zone Identifier",
+          "displayName": "azureManagedRedisPrivateDnsZoneId",
           "strongType": "Microsoft.Network/privateDnsZones"
         },
         "type": "string"
@@ -816,6 +825,7 @@
           "azureMachineLearningWorkspaceSecondPrivateDnsZoneId": "privatelink.notebooks.azure.net",
           "azureManagedGrafanaWorkspacePrivateDnsZoneId": "privatelink.grafana.azure.com",
           "azureManagedHSMPrivateDnsZoneId": "privatelink.managedhsm.azure.net",
+          "azureManagedRedisPrivateDnsZoneId": "privatelink.redis.azure.net",
           "azureMediaServicesKeyPrivateDnsZoneId": "privatelink.media.azure.net",
           "azureMediaServicesLivePrivateDnsZoneId": "privatelink.media.azure.net",
           "azureMediaServicesStreamPrivateDnsZoneId": "privatelink.media.azure.net",
@@ -1701,6 +1711,20 @@
         },
         "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/e016b22b-e0eb-436d-8fd7-160c4eaed6e2",
         "policyDefinitionReferenceId": "DINE-Private-DNS-Azure-RedisCache"
+      },
+      {
+        "definitionVersion": "1.*.*",
+        "groupNames": [],
+        "parameters": {
+          "effect": {
+            "value": "[parameters('effect')]"
+          },
+          "privateDnsZoneId": {
+            "value": "[if(equals(parameters('dnsZoneSubscriptionId'), ''), parameters('azureManagedRedisPrivateDnsZoneId'), format('/subscriptions/{0}/resourceGroups/{1}/providers/{2}/{3}', parameters('dnsZoneSubscriptionId'), toLower(parameters('dnsZoneResourceGroupName')), parameters('dnsZoneResourceType'), replace(replace(parameters('dnsZoneNames').azureManagedRedisPrivateDnsZoneId, '{regionName}', parameters('dnsZoneRegion')), '{regionCode}', parameters('dnzZoneRegionShortNames')[parameters('dnsZoneRegion')])))]"
+          }
+        },
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/7473e756-98d9-4d10-9a22-8101ef32cd74",
+        "policyDefinitionReferenceId": "DINE-Private-DNS-Azure-ManagedRedis"
       },
       {
         "definitionVersion": "1.*.*",
