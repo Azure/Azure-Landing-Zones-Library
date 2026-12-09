@@ -7,7 +7,7 @@
   "dependencies": [
     {
       "path": "platform/alz",
-      "ref": "2026.11.0"
+      "ref": "2026.12.0"
     }
   ]
 }

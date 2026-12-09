@@ -4,7 +4,7 @@ This library provides the reference set of Sovereign Landing Zone (SLZ) policies
   
 ## Dependencies
   
-- platform/alz@2026.11.0
+- platform/alz@2026.12.0
   
 ## Usage
   
@@ -171,7 +171,7 @@ flowchart TD
   
 #### landing_zones policy assignments
   
-<details><summary>53 policy assignments</summary>
+<details><summary>52 policy assignments</summary>
 
 - Audit-AppGW-WAF
 - Deny-IP-forwarding
@@ -194,7 +194,6 @@ flowchart TD
 - Deploy-vmHybr-Monitoring
 - Enable-AUM-CheckUpdates
 - Enable-DDoS-VNET
-- Enforce-AKS-HTTPS
 - Enforce-ASR
 - Enforce-Encrypt-CMK0
 - Enforce-GR-APIM0
@@ -298,7 +297,7 @@ flowchart TD
   
 #### root policy definitions
   
-<details><summary>149 policy definitions</summary>
+<details><summary>151 policy definitions</summary>
 
 - Append-AppService-httpsonly
 - Append-AppService-latestTLS
@@ -434,7 +433,9 @@ flowchart TD
 - Deploy-LogicApp-TLS
 - Deploy-MySQL-sslEnforcement
 - Deploy-PostgreSQL-sslEnforcement
+- Deploy-Private-DNS-CognitiveServices
 - Deploy-Private-DNS-Generic
+- Deploy-Private-DNS-Generic-MultiZone
 - Deploy-SQL-minTLS
 - Deploy-Sql-AuditingSettings
 - Deploy-Sql-SecurityAlertPolicies
@@ -731,7 +732,7 @@ The default resource group name for service health alerts. This is used for the 
   
 ### all policy definitions
   
-<details><summary>149 policy definitions</summary>
+<details><summary>151 policy definitions</summary>
 
 - Append-AppService-httpsonly
 - Append-AppService-latestTLS
@@ -867,7 +868,9 @@ The default resource group name for service health alerts. This is used for the 
 - Deploy-LogicApp-TLS
 - Deploy-MySQL-sslEnforcement
 - Deploy-PostgreSQL-sslEnforcement
+- Deploy-Private-DNS-CognitiveServices
 - Deploy-Private-DNS-Generic
+- Deploy-Private-DNS-Generic-MultiZone
 - Deploy-SQL-minTLS
 - Deploy-Sql-AuditingSettings
 - Deploy-Sql-SecurityAlertPolicies
