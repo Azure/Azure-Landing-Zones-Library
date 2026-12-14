@@ -10,7 +10,7 @@
       "category": "Security Center",
       "replacesPolicy": "Deploy-MDFC-Config",
       "source": "https://github.com/Azure/Enterprise-Scale/",
-      "version": "2.4.2"
+      "version": "2.4.3"
     },
     "parameters": {
       "ascExportResourceGroupLocation": {
@@ -609,6 +609,9 @@
           },
           "isAIPromptEvidenceEnabled": {
             "value": "[parameters('ascForAIIsAIPromptEvidenceEnabled')]"
+          },
+          "isAIPromptSharingWithPurviewEnabled": {
+            "value": "false"
           }
         },
         "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/359a48a3-351a-4618-bb32-f1628645694b",
